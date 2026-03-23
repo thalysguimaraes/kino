@@ -118,6 +118,17 @@ Generate images with Google Gemini directly from the TUI. Results load into the 
 
 Requires `GEMINI_API_KEY` environment variable.
 
+### AI Image Upscaling
+
+Upscale any image to 4x resolution using [fal.ai](https://fal.ai)'s AuraSR v2 model. Select an image, focus the Inspector panel, and press `u`.
+
+- **AuraSR v2** — GAN-based super-resolution with overlapping tiles for seamless results
+- 64x64 → 256x256, 512x512 → 2048x2048, 1024x1024 → 4096x4096
+- Upscaled file saved as `{name}_upscaled.{ext}` next to the original
+- Result auto-loads in the workspace for further processing
+
+Requires `FAL_KEY` environment variable. Get a key at [fal.ai/dashboard/keys](https://fal.ai/dashboard/keys).
+
 ### Jobs & Queue
 
 Run jobs, queue multiple operations, and browse history — all on one screen. Cancel in-flight jobs with `c`.
@@ -162,6 +173,15 @@ kino ~/Pictures/
 | `r` | Refresh directory |
 | `Tab` | Next panel |
 
+### Workspace — Inspector Panel
+
+| Key | Action |
+|-----|--------|
+| `r` | Re-probe file metadata |
+| `u` | AI upscale image (fal.ai) |
+| `Enter` | Move to Operation panel |
+| `Tab` | Next panel |
+
 ### Workspace — Operation Panel
 
 | Key | Action |
@@ -183,15 +203,23 @@ kino ~/Pictures/
 | `c` | Copy command to clipboard |
 | `e` | Edit expert FFmpeg flags |
 
-## AI Generation
+## AI Features
 
-kino integrates with Google Gemini for text-to-image generation:
+### Image Generation (Gemini)
 
 1. Set your API key: `export GEMINI_API_KEY='your-key'`
 2. Go to the Generate screen (`F3`)
 3. Fill in your prompt and parameters
 4. Press `r` to generate
 5. Press `u` to load the result into the Workspace
+
+### Image Upscaling (fal.ai)
+
+1. Set your API key: `export FAL_KEY='your-key'`
+2. Select an image in the Workspace
+3. `Tab` to the Inspector panel
+4. Press `u` to upscale (4x via AuraSR v2)
+5. Upscaled image auto-loads in the workspace
 
 ## Configuration
 
