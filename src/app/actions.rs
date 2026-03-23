@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use crate::{
     domain::{ai::AiSessionRecord, job::JobSpec, probe::ProbeData},
-    infra::{ffmpeg::JobWorkerEvent, preview::PreviewState},
+    infra::{fal::UpscaleResult, ffmpeg::JobWorkerEvent, preview::PreviewState},
 };
 
 #[derive(Debug)]
@@ -15,6 +15,8 @@ pub enum AppMessage {
     JobWorker(JobWorkerEvent),
     GenerateCompleted(AiSessionRecord),
     GenerateFailed(String),
+    UpscaleCompleted(UpscaleResult),
+    UpscaleFailed(String),
 }
 
 #[derive(Debug, Clone)]

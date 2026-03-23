@@ -1,4 +1,5 @@
 pub mod config;
+pub mod fal;
 pub mod ffmpeg;
 pub mod ffprobe;
 pub mod gemini;

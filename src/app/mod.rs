@@ -32,6 +32,7 @@ use crate::{
     },
     infra::{
         config::{AppConfig, AppPaths, detect_system},
+        fal,
         ffmpeg::{self, JobWorkerEvent},
         ffprobe, gemini, history,
         preview::{cache_path_for, derived_preview_path, detect_preview_mode, prepare_preview},
@@ -273,6 +274,10 @@ impl App {
                 if let Some(asset) = self.state.selected_asset.as_ref() {
                     self.spawn_probe(asset.path.clone());
                 }
+            }
+            KeyCode::Char('u') => {
+                // AI Upscale (fal.ai)
+                self.run_upscale()?;
             }
             KeyCode::Enter => {
                 // Advance to operation panel
@@ -652,6 +657,7 @@ impl App {
                     "INSPECTOR PANEL".into(),
                     "".into(),
                     "r       Re-probe file metadata".into(),
+                    "u       AI upscale image (fal.ai, requires FAL_KEY)".into(),
                     "Enter   Move to Operation panel".into(),
                     "Tab     Move to next panel".into(),
                 ],
@@ -1029,6 +1035,50 @@ impl App {
         Ok(())
     }
 
+    fn run_upscale(&mut self) -> Result<()> {
+        let api_key = std::env::var("FAL_KEY")
+            .context("set FAL_KEY environment variable for AI upscaling")?;
+        let asset = self
+            .state
+            .selected_asset
+            .as_ref()
+            .context("select an image file first")?;
+        if !matches!(
+            asset.kind,
+            AssetKind::Image | AssetKind::GeneratedImage
+        ) {
+            return Err(anyhow!("upscaling is only available for images"));
+        }
+        let source = asset.path.clone();
+        let stem = source
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("output");
+        let ext = source
+            .extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or("png");
+        let output = source
+            .parent()
+            .unwrap_or(std::path::Path::new("."))
+            .join(format!("{stem}_upscaled.{ext}"));
+
+        let model = fal::UpscaleModel::AuraSR;
+        let tx = self.worker_tx.clone();
+        self.runtime.spawn(async move {
+            match fal::upscale_image(&api_key, &source, &output, model, 4).await {
+                Ok(result) => {
+                    let _ = tx.send(AppMessage::UpscaleCompleted(result));
+                }
+                Err(error) => {
+                    let _ = tx.send(AppMessage::UpscaleFailed(error.to_string()));
+                }
+            }
+        });
+        self.state.push_notice("AI upscale submitted (AuraSR v2, 4x)");
+        Ok(())
+    }
+
     fn apply_matching_preset(&mut self) {
         let Some(operation) = self.state.active_operation() else {
             return;
@@ -1131,6 +1181,16 @@ impl App {
                 self.state.push_notice("Generated image saved locally");
             }
             AppMessage::GenerateFailed(error) => self.state.push_notice(error),
+            AppMessage::UpscaleCompleted(result) => {
+                self.state.push_notice(format!(
+                    "Upscaled to {}x{} via {}",
+                    result.width, result.height, result.model
+                ));
+                let _ = self.load_path(result.saved_path);
+            }
+            AppMessage::UpscaleFailed(error) => {
+                self.state.push_notice(format!("Upscale failed: {error}"));
+            }
         }
     }
 }

@@ -138,6 +138,8 @@ fn screen_shortcuts(app: &App, _theme: &Theme) -> Line<'static> {
                 crate::app::state::FocusPanel::Inspector => Line::from(vec![
                     Span::styled(" r", Style::default().fg(t.accent).add_modifier(Modifier::BOLD)),
                     Span::styled(" reprobe ", Style::default().fg(t.muted)),
+                    Span::styled("u", Style::default().fg(t.accent).add_modifier(Modifier::BOLD)),
+                    Span::styled(" AI upscale ", Style::default().fg(t.muted)),
                     Span::styled("Tab", Style::default().fg(t.accent).add_modifier(Modifier::BOLD)),
                     Span::styled(" next panel ", Style::default().fg(t.muted)),
                     Span::styled("?", Style::default().fg(t.accent).add_modifier(Modifier::BOLD)),
